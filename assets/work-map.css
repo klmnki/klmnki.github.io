@@ -53,8 +53,9 @@
 .orbit-canvas { display: block; opacity: 0; }
 .home-work-map .orbit-lines, .home-work-map .orbit-canvas {
   top: 12%;
-  height: 72%;
+  height: 61%;
 }
+.home-work-map .orbit-centre { transform: translateY(-.45rem); }
 .topic-orbit.orbit-ready .orbit-canvas { opacity: 1; }
 .topic-orbit.orbit-ready .orbit-lines { opacity: 0; }
 .topic-orbit.orbit-ready .map-case-point::before { opacity: 0; }
