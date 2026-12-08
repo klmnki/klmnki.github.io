@@ -8,92 +8,89 @@
     const renderer = new T.WebGLRenderer({canvas, context: gl, alpha: true, antialias: true});
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    const camera = new T.OrthographicCamera(0, 400, 216, 0, .1, 900);
+    const camera = new T.OrthographicCamera(0, 400, 234, -18, .1, 900);
     camera.position.z = 400;
     const scene = new T.Scene();
-    scene.add(new T.HemisphereLight(0xf5fcff, 0x7f9eb7, 1.65));
-    const sun = new T.DirectionalLight(0xffffff, 2.05);
-    sun.position.set(-2, 4, 5);
-    scene.add(sun);
-    const tilt = -17 * Math.PI / 180;
-    const ring = chart.querySelector(".orbit-rings ellipse");
-    const rx = Number(ring.getAttribute("rx"));
-    const ry = Number(ring.getAttribute("ry"));
-
-    // Orthographic projection keeps each bead centred on its real HTML link.
-    // Elevation along the tilted orbit gives the lighting a foreground and back.
-    function point(degrees, radiusX, radiusY, depth) {
-      const t = degrees * Math.PI / 180;
-      const x = radiusX * Math.cos(t), y = radiusY * Math.sin(t);
-      return new T.Vector3(200 + x * Math.cos(tilt) - y * Math.sin(tilt),
-        108 - x * Math.sin(tilt) - y * Math.cos(tilt), Math.sin(t) * depth);
+    const rad = Math.PI / 180;
+    const pale = new T.Color(0xb1c4d0);
+    function line(parent, points, material) {
+      const geometry = new T.BufferGeometry().setFromPoints(points);
+      parent.add(new T.Line(geometry, material));
     }
 
-    function tube(points, thickness, material, segments) {
-      const curve = new T.CatmullRomCurve3(points);
-      const mesh = new T.Mesh(new T.TubeGeometry(curve, segments, thickness, 6, false), material);
-      scene.add(mesh);
-      return mesh;
-    }
-
-    function arc(start, end, radiusX, radiusY, depth, thickness, material) {
-      const steps = Math.max(6, Math.ceil((end - start) / 5));
-      const points = Array.from({length: steps + 1}, (_, i) =>
-        point(start + (end - start) * i / steps, radiusX, radiusY, depth));
-      tube(points, thickness, material, steps);
-    }
-
-    const band = new T.MeshPhongMaterial({color: 0x95b8cc, shininess: 24});
-    arc(0, 360, rx, ry, 32, 1.05, band);
-    arc(0, 360, rx + 4.5, ry + 2.5, 32, .32, band);
-    arc(0, 360, 91, 42, -36, .85, band);
-
+    // Only front-facing longitudes and parallels leave ink on the page.
+    // The depth mask does not paint a shaded sphere over the illustration.
     const globe = new T.Group();
-    globe.position.set(200, 108, -4);
-    globe.rotation.set(.23, -.31, -tilt);
-    globe.scale.set(2.25, 1.15, 1);
-    const globeRadius = 34;
-    globe.add(new T.Mesh(new T.SphereGeometry(globeRadius, 48, 24),
-      new T.MeshPhongMaterial({color: 0xc9e1ed, shininess: 22, specular: 0x779aad})));
-    const gridMaterial = new T.LineBasicMaterial({color: 0x769cb2});
-    function globeLine(position) {
-      const vertices = Array.from({length: 97}, (_, i) => position(2 * Math.PI * i / 96));
-      globe.add(new T.Line(new T.BufferGeometry().setFromPoints(vertices), gridMaterial));
-    }
-    const radius = globeRadius + .27;
-    for (const latitude of [-.66, 0, .66]) {
-      globeLine(t => new T.Vector3(radius * Math.cos(latitude) * Math.cos(t),
-        radius * Math.sin(latitude), radius * Math.cos(latitude) * Math.sin(t)));
-    }
-    for (let i = 0; i < 5; i++) {
-      const longitude = Math.PI * i / 5;
-      globeLine(t => new T.Vector3(radius * Math.cos(longitude) * Math.cos(t),
-        radius * Math.sin(t), radius * Math.sin(longitude) * Math.cos(t)));
-    }
+    globe.position.set(200, 108, 0);
+    globe.rotation.set(-20 * rad, 0, -21 * rad, "ZXY");
     scene.add(globe);
+    const depthMask = new T.Mesh(new T.SphereGeometry(60.6, 64, 40),
+      new T.MeshBasicMaterial({colorWrite: false}));
+    depthMask.renderOrder = -5;
+    globe.add(depthMask);
+    const minor = new T.LineBasicMaterial({color: 0x69869a, transparent: true, opacity: .74});
+    const major = new T.LineBasicMaterial({color: 0x3f5d70, transparent: true, opacity: .94});
+    const radius = 61;
+    function globePoint(lon, lat) {
+      return new T.Vector3(radius * Math.cos(lat) * Math.cos(lon), radius * Math.sin(lat),
+        radius * Math.cos(lat) * Math.sin(lon));
+    }
+    for (let lon = 0; lon < 360; lon += 15) {
+      const points = Array.from({length: 49}, (_, i) => globePoint(lon * rad, (i * 180 / 48 - 90) * rad));
+      line(globe, points, lon === 0 ? major : minor);
+    }
+    for (let lat = -75; lat <= 75; lat += 15) {
+      const points = Array.from({length: 97}, (_, i) => globePoint(i * Math.PI / 48, lat * rad));
+      line(globe, points, lat === 0 ? major : minor);
+    }
+    const rim = Array.from({length: 121}, (_, i) => {
+      const t = 2 * Math.PI * i / 120;
+      return new T.Vector3(200 + radius * Math.cos(t), 108 + radius * Math.sin(t), .3);
+    });
+    line(scene, rim, major);
 
+    // Each coloured plane is also the source of its HTML hit coordinates.
+    function point(degrees, track) {
+      const t = degrees * rad, x = track.rx * Math.cos(t), y = track.ry * Math.sin(t);
+      const {tilt} = track;
+      return new T.Vector3(200 + x * Math.cos(tilt) - y * Math.sin(tilt),
+        108 - x * Math.sin(tilt) - y * Math.cos(tilt), Math.sin(t) * 40);
+    }
     const groups = new Map();
     for (const sector of chart.querySelectorAll(".orbit-sectors path")) {
-      const theme = sector.dataset.theme;
+      const {theme, rx, ry, tilt, start, end, shape} = sector.dataset;
       const base = new T.Color(getComputedStyle(sector).getPropertyValue("--sector-ink").trim());
-      const material = new T.MeshPhongMaterial({color: base, shininess: 48, specular: 0x7092a6});
-      const start = Number(sector.dataset.start), end = Number(sector.dataset.end);
-      arc(start, end, rx, ry, 32, 2.05, material);
-      const destination = point((start + end) / 2, rx, ry, 32);
-      tube([new T.Vector3(200, 108, -1), destination], .5, band, 4);
-      groups.set(theme, {material, base});
+      const ink = new T.MeshBasicMaterial({color: base});
+      const guide = new T.LineBasicMaterial({color: base, transparent: true, opacity: .38});
+      const track = {rx: Number(rx), ry: Number(ry), tilt: Number(tilt) * rad, shape: Number(shape), ink, guide, base};
+      groups.set(theme, track);
+      const outline = Array.from({length: 145}, (_, i) => point(i * 2.5, track));
+      line(scene, outline, guide);
+      const a = Number(start), length = Number(end) - a;
+      const steps = Math.max(24, Math.ceil(length / 2.5));
+      const path = Array.from({length: steps + 1}, (_, i) => point(a + length * i / steps, track));
+      const curve = new T.CatmullRomCurve3(path);
+      scene.add(new T.Mesh(new T.TubeGeometry(curve, steps, .68, 5, false), ink));
     }
-    const sphere = new T.SphereGeometry(1, 18, 12);
+    const symbols = [new T.CircleGeometry(1, 24), new T.CircleGeometry(1.16, 4, Math.PI / 2),
+      new T.CircleGeometry(1.25, 3, Math.PI / 2), new T.PlaneGeometry(1.77, 1.77)];
+    const paper = new T.MeshBasicMaterial({color: 0xe6f1f9});
     const beads = [];
-    for (const node of chart.querySelectorAll(".orbit-points circle")) {
+    for (const node of chart.querySelectorAll(".orbit-points [data-case]")) {
       const {theme, case: slug, angle} = node.dataset;
-      const bead = new T.Mesh(sphere, groups.get(theme).material);
-      bead.position.copy(point(Number(angle), rx, ry, 32));
-      bead.position.z += 1.9;
-      const size = chart.dataset.orbit === "full" ? 3.5 : 3.9;
-      bead.scale.setScalar(size);
-      scene.add(bead);
-      beads.push({bead, theme, slug, size});
+      const track = groups.get(theme), geometry = symbols[track.shape];
+      const mark = new T.Group();
+      mark.position.copy(point(Number(angle), track));
+      mark.position.z += 2;
+      const edge = new T.Mesh(geometry, paper);
+      edge.scale.setScalar(1.32);
+      const ink = new T.Mesh(geometry, track.ink);
+      ink.position.z = .3;
+      mark.add(edge, ink);
+      const size = chart.dataset.orbit === "full" ? 3.05 : 3.4;
+      mark.scale.setScalar(size);
+      scene.add(mark);
+      beads.push({bead: mark, theme, slug, size});
     }
     let hovered = null, focused = null, visible = true, pending = false;
     function draw() {
@@ -114,8 +111,10 @@
     function highlight() {
       const active = hovered || focused;
       for (const [theme, group] of groups) {
-        group.material.color.copy(group.base);
-        if (active && theme !== active.dataset.theme) group.material.color.lerp(new T.Color(0xa0b8c8), .58);
+        group.ink.color.copy(group.base);
+        const muted = active && theme !== active.dataset.theme;
+        if (muted) group.ink.color.lerp(pale, .58);
+        group.guide.opacity = muted ? .18 : .38;
       }
       for (const {bead, theme, slug, size} of beads) {
         const selected = active?.dataset.theme === theme && (!active.dataset.case || active.dataset.case === slug);
@@ -147,7 +146,7 @@
       const gl = canvas.getContext("webgl2", {alpha: true, antialias: true, powerPreference: "low-power"});
       if (!gl) return;
       const three = await import("./vendor/three/three.module.min.js");
-      chart.prepend(canvas);
+      chart.querySelector(".orbit-stage").prepend(canvas);
       makeScene(chart, canvas, gl, three);
     } catch {
       chart.classList.remove("orbit-ready");

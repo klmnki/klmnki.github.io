@@ -320,12 +320,15 @@ body:not(.portfolio-home) ::selection { background: #cbe6ff; color: #142a40; }
   font: 760 clamp(1.9rem, 2.7vw, 2.95rem)/1.08 var(--head);
   letter-spacing: -.045em;
 }
-.profile-headline, .profile-role {
-  font: 430 clamp(1rem, 1.16vw, 1.12rem)/1.45 var(--text);
-  letter-spacing: -.015em;
-}
-.profile-headline { margin-top: .65rem; }
-.profile-role { margin-top: .65rem; color: #334b60; }
+.profile-role { margin-top: .35rem; color: #184b73; font: 700 clamp(1.1rem, 1.35vw, 1.35rem)/1.35 var(--head); }
+.profile-deck, .profile-focus { font: 450 1rem/1.44 var(--text); }
+.profile-deck { margin-top: .55rem; }
+.profile-focus { padding-inline-start: 1.15rem; margin-top: .35rem; list-style-type: square; }
+.profile-focus li { padding-inline-start: .12rem; }
+.profile-focus li + li { margin-top: .14rem; }
+.profile-focus li::marker { color: #22608e; font-size: .76em; }
+.feature-copy .programme-role { margin-top: .42rem; font-size: 1rem; color: var(--muted); }
+.programme-role strong { margin-inline-end: .3rem; color: var(--white); }
 .profile-affiliations, .profile-nav {
   display: grid;
   justify-items: start;
@@ -491,8 +494,8 @@ body:not(.portfolio-home) ::selection { background: #cbe6ff; color: #142a40; }
   .profile-portrait { grid-row: 1; width: clamp(4rem, 10vw, 6rem); margin: 0; }
   .profile-identity { display: contents; }
   .profile-identity h1 { grid-column: 2; align-self: center; }
-  .profile-headline, .profile-role, .profile-affiliations, .profile-nav { grid-column: 1 / -1; }
-  .profile-headline, .profile-role { max-width: 60ch; margin-top: .25rem; }
+  .profile-role, .profile-deck, .profile-focus, .profile-affiliations, .profile-nav { grid-column: 1 / -1; }
+  .profile-role, .profile-deck, .profile-focus { max-width: 60ch; margin-top: .12rem; }
   .profile-affiliations, .profile-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .12rem 1rem; }
   .profile-affiliations { margin-top: .6rem; padding-top: .5rem; }
   .profile-nav { border: 0; padding: 0; margin-top: .2rem; gap: .12rem .7rem; }
