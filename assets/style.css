@@ -440,8 +440,8 @@ body:not(.portfolio-home) ::selection { background: #cbe6ff; color: #142a40; }
   column-gap: clamp(1rem, 2.2vw, 2.4rem);
 }
 .programme-grid .project-feature {
-  grid-template-columns: clamp(3.2rem, 5.3vw, 5rem) minmax(0, 1fr);
-  column-gap: clamp(.6rem, 1.15vw, 1.3rem);
+  grid-template-columns: clamp(3rem, 4vw, 4rem) minmax(0, 1fr);
+  column-gap: clamp(.6rem, .85vw, 1rem);
   padding: clamp(.66rem, 1.05vw, 1.16rem) 0;
   border-top: 0;
   border-bottom: 1px solid var(--line);
@@ -458,6 +458,12 @@ body:not(.portfolio-home) ::selection { background: #cbe6ff; color: #142a40; }
   margin: .2rem 0 0;
   font: 420 clamp(1rem, 1.14vw, 1.12rem)/1.43 var(--text);
 }
+.programme-grid .feature-copy .project-role {
+  margin-top: .32rem;
+  color: #38536b;
+  font: 470 .95rem/1.4 var(--text);
+}
+.project-role strong { margin-inline-end: .3em; font-weight: 680; color: #194972; }
 .portfolio-home .footer {
   --white: var(--ink);
   --muted: #3c5163;
@@ -477,9 +483,9 @@ body:not(.portfolio-home) ::selection { background: #cbe6ff; color: #142a40; }
   .profile-nav { gap: .12rem .65rem; }
   .profile-nav a { font-size: 1rem; }
   .home-reading-panel { padding-block: 1.5rem; }
-  .home-publication-list li { padding-block: .55rem; }
-  .home-reading-panel .home-library { margin-top: 1.65rem; }
-  .programme-grid .project-feature { padding-block: .62rem; }
+  .home-publication-list li { padding-block: .42rem; }
+  .home-reading-panel .home-library { margin-top: 1.15rem; }
+  .programme-grid .project-feature { padding-block: .52rem; }
   .home-work-map { margin-block: .65rem 1rem; }
 }
 @media (max-width: 53rem) {
@@ -511,6 +517,11 @@ body:not(.portfolio-home) ::selection { background: #cbe6ff; color: #142a40; }
 @container reading (max-width: 32rem) {
   .programme-grid { grid-template-columns: minmax(0, 1fr); }
   .programme-grid .project-feature { grid-template-columns: 3.35rem minmax(0, 1fr); column-gap: .84rem; padding-block: .85rem; }
+}
+@container reading (max-width: 19rem) {
+  .programme-grid .project-feature { display: flow-root; }
+  .programme-grid .feature-cover { float: left; width: 3rem; margin: .08rem .65rem .2rem 0; }
+  .programme-grid .project-role { clear: both; }
 }
 @media (forced-colors: active) {
   .filter-row button[aria-pressed="true"], .mast nav a[aria-current="page"] { border-bottom: 3px solid Highlight; }
