@@ -90,3 +90,47 @@ if (controls) {
     search.focus();
   });
 }
+
+// Assign a broad source in the browser. The request contains only this label and the page path.
+function referralSource() {
+  const campaign = new URLSearchParams(location.search).get("utm_source");
+  let referrer;
+  try {
+    referrer = document.referrer ? new URL(document.referrer) : null;
+  } catch {
+    return "other";
+  }
+  if (referrer?.origin === location.origin) return "internal";
+  const source = (campaign || referrer?.hostname || "").trim().toLowerCase();
+  if (!source) return "direct";
+  const belongsTo = host => source === host || source.endsWith("." + host);
+  if (belongsTo("chatgpt.com") || belongsTo("chat.openai.com") || source === "chatgpt") return "chatgpt";
+  if (belongsTo("claude.ai") || source === "claude") return "claude";
+  if (belongsTo("perplexity.ai") || source === "perplexity") return "perplexity";
+  if (belongsTo("gemini.google.com") || source === "gemini") return "gemini";
+  if (belongsTo("copilot.microsoft.com") || belongsTo("copilot.com") || source === "copilot") return "copilot";
+  if (belongsTo("linkedin.com") || belongsTo("lnkd.in") || source === "linkedin") return "linkedin";
+  if (belongsTo("bing.com") || source === "bing") return "bing";
+  if (source === "google" || /^(?:www\.)?google\.(?:[a-z]{2,3}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(source)) return "google";
+  return "other";
+}
+
+function countPortfolioView() {
+  if (location.origin !== "https://klmnki.github.io" || window.top !== window.self) return;
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || navigator.webdriver) return;
+  if (document.visibilityState !== "visible") {
+    document.addEventListener("visibilitychange", countPortfolioView, {once: true});
+    return;
+  }
+  const page = location.pathname === "/index.html" ? "/" : location.pathname;
+  fetch("https://klmnki-portfolio-metrics.netlify.app/count", {
+    method: "POST",
+    mode: "cors",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    keepalive: true,
+    body: JSON.stringify({page, source: referralSource()}),
+  }).catch(() => {});
+}
+
+window.addEventListener("load", countPortfolioView, {once: true});
